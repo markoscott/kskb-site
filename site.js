@@ -577,7 +577,7 @@ function renderHome(){
   const COLL = collItems();
   const SEARCH_KEYS = ['topics', 'timeline', 'meetings', 'products'];
   const SEARCHBY = browseWays();
-  const NOW = '2026-11-03';
+  const NOW = (t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`)(new Date()); // today, in the reader's time zone
   const evs = D.cards.filter(x => x.t === 'event' && x.d);
   const evList = evs.filter(x => x.d >= NOW).sort((a, b) => a.d < b.d ? -1 : 1).concat(evs.filter(x => x.d < NOW).sort((a, b) => a.d < b.d ? 1 : -1)).slice(0, 12);
   const introCls = heroIntroPlayed ? '' : ' intro'; heroIntroPlayed = true;
