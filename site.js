@@ -305,6 +305,22 @@ function sideSum(c){
   const t = parts.join(', ') + '.';
   return c.u ? t : 'No public link: the card is the only record here.';
 }
+// A card's record in the data view, after its id in the card view's Details list: the card's row in the card database
+// at /data/, where the page's data says the release serves that database there (site.produced), under the database's
+// name (its file's name without .sqlite) and with the id written as the data view writes it (tilde). RECORDS is the
+// data view's address, a path from the root of the host; in a page whose links to the data view are the hosted site's
+// full address, it is that address too. Left out where the link would lead nowhere: in a page opened from a file while
+// the address is a path on the host, and in a page in a folder of its release (site.produced.root), whose data view
+// holds the release's own rows.
+const RECORDS = '/data/';
+const tilde = s => encodeURIComponent(String(s)).replace(/[.!~*'()]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase())
+  .replace(/%20/g, '+').replace(/%/g, '~');  // A-Z, a-z, 0-9, _ and - as they are, a space as +, any other byte as ~ and two hex digits
+function recordLink(id){
+  const m = (D.site && D.site.produced) || {};
+  if((location.protocol === 'file:' && RECORDS.charAt(0) === '/') || !m.data || !m.card_db || !m.file || (m.root && m.root !== '/')) return '';
+  const db = String(m.file).split('/').pop().replace(/\.sqlite$/, '');
+  return ` · <a href="${esc(RECORDS + tilde(db) + '/resources/' + tilde(id))}">its record in the database</a>`;
+}
 function renderItem(id){
   const c = byId[id]; const el = $('#p-detail');
   if(!c){ el.innerHTML = crumbs('Cards') + `<h1>No such card</h1><p class="note">Nothing in this copy has the id <code>${esc(id)}</code>.</p>`; return; }
@@ -322,7 +338,7 @@ function renderItem(id){
     <section class="li-sec"><h2>Overview</h2>${c.a ? `<p class="li-about">${esc(c.a)}</p>` : '<p class="note">No abstract yet — a reviewer may write one.</p>'}</section>
     ${c.tp.length ? `<section class="li-sec"><h2>Topics</h2><div class="li-tags">${c.tp.map(t => `<a class="li-tag" href="#topic/${esc(t)}">${esc(TOPIC[t] || t)}</a>`).join('')}</div></section>` : ''}
     ${c.ro.length ? `<section class="li-sec"><h2>Good for</h2><div class="li-tags">${c.ro.map(x => `<a class="li-tag" href="#role/${esc(x)}">${esc((roleOf(x) || {}).label || x)}</a>`).join('')}</div></section>` : ''}
-    <section class="li-sec"><h2>Details</h2><dl class="kv">${c.au ? `<dt>Authors</dt><dd>${esc(c.au)}</dd>` : ''}<dt>Maintainer</dt><dd>${esc(c.m)}</dd>${c.k ? `<dt>Kind</dt><dd>${esc(KIND[c.k] || c.k)}</dd>` : ''}${c.sec ? `<dt>Sector</dt><dd>${esc(SECTOR[c.sec] || c.sec)}</dd>` : ''}${c.co ? `<dt>Country</dt><dd>${esc(c.co)}</dd>` : ''}${c.pr ? `<dt>Products</dt><dd>${esc(c.pr)}</dd>` : ''}${c.via ? `<dt>Found on</dt><dd>${byId[c.via] ? `<a href="#item/${esc(c.via)}">${esc(byId[c.via].n)}</a>` : esc(c.via)}</dd>` : ''}<dt>Card id</dt><dd><code>${esc(c.id)}</code></dd></dl></section>
+    <section class="li-sec"><h2>Details</h2><dl class="kv">${c.au ? `<dt>Authors</dt><dd>${esc(c.au)}</dd>` : ''}<dt>Maintainer</dt><dd>${esc(c.m)}</dd>${c.k ? `<dt>Kind</dt><dd>${esc(KIND[c.k] || c.k)}</dd>` : ''}${c.sec ? `<dt>Sector</dt><dd>${esc(SECTOR[c.sec] || c.sec)}</dd>` : ''}${c.co ? `<dt>Country</dt><dd>${esc(c.co)}</dd>` : ''}${c.pr ? `<dt>Products</dt><dd>${esc(c.pr)}</dd>` : ''}${c.via ? `<dt>Found on</dt><dd>${byId[c.via] ? `<a href="#item/${esc(c.via)}">${esc(byId[c.via].n)}</a>` : esc(c.via)}</dd>` : ''}<dt>Card id</dt><dd><code>${esc(c.id)}</code>${recordLink(c.id)}</dd></dl></section>
     <details class="li-sec li-prov"><summary>How this card was made</summary><dl class="kv"><dt>The card</dt><dd>One entry in the register file, checked against the vocabularies on every build.</dd><dt>Abstract</dt><dd>Written by the curator, neutral: what the item is and who it is for.</dd><dt>Level, evidence</dt><dd>The curator’s judgment, open to correction by any reviewer${rev ? ' · <button class="link" data-go="review">Propose a correction</button>' : ''}.</dd></dl></details>
   </div>
   <aside class="li-side"><div class="li-book"><div class="li-book-top"><span class="card-ic ${cls}">${typeIc(c.t)}</span><div><b>${esc(src.name)}</b><span>${esc(st)}${c.d ? ' · ' + esc(fmtDate(c.d)) : ''}</span></div></div><p>${esc(sideSum(c))}</p>${ACC[c.acc] ? `<div class="acc-note acc-${esc(c.acc)}">${LOCK}<div><b>${esc(ACC[c.acc].head)}</b><p>${esc(ACC[c.acc].say)}</p></div></div>` : ''}${c.u ? `<a class="li-cta" href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.acc === 'account' || c.acc === 'attendee' ? 'Sign in at ' + ((() => { try { return new URL(c.u).hostname.replace(/^www\./, ''); } catch(e){ return 'the source'; } })()) : src.cta)} ↗</a>` : '<span class="note">No public link</span>'}${links ? `<div class="li-links">${links}</div>` : ''}<ul class="li-facts">${c.au ? `<li><span>${c.au.includes(',') ? 'Authors' : 'Author'}</span><b>${esc(c.au.length > 34 ? c.au.slice(0, 32).trim() + '…' : c.au)}</b></li>` : ''}<li><span>Maintained by</span><b>${esc((c.m || '—').replace(/\s*\(.*\)$/, ''))}</b></li>${c.u ? `<li><span>Source</span><b>${esc(src.host)}</b></li>` : ''}${c.via && byId[c.via] ? `<li><span>Found on</span><b><a href="#item/${esc(c.via)}">${esc(byId[c.via].n.length > 30 ? byId[c.via].n.slice(0, 28).trim() + '…' : byId[c.via].n)}</a></b></li>` : ''}${c.lc ? `<li><span>Last checked</span><b>${esc(fmtDate(c.lc))}</b></li>` : ''}</ul></div></aside></div>
