@@ -109,7 +109,11 @@ function renderNav(){
   const out = $('#whoout'); if(out) out.addEventListener('click', () => setWho('anon'));
   wire();
 }
-function setWho(id){ who = PERSONAS.find(p => p.id === id) || PERSONAS[0]; keepLens(); $('#whodrawer').classList.remove('on'); renderNav(); const cur = $$('.page.on')[0]; go(cur ? cur.id.slice(2) : 'home'); }
+// A change of persona redraws the page in view (12 December 2026). A card, topic, role or note shares the page p-detail, so
+// go('detail') set the address to #detail and left the last persona's view on screen, as Back to anonymous did on a note.
+function setWho(id){ who = PERSONAS.find(p => p.id === id) || PERSONAS[0]; keepLens(); $('#whodrawer').classList.remove('on'); renderNav(); const cur = $$('.page.on')[0], st = history.state;
+  if(cur && cur.id === 'p-detail' && st && st.id && st.arg != null){ go(st.id, st.arg); return; }
+  go(cur ? cur.id.slice(2) : 'home'); }
 function openWho(){
   $('#whobody').innerHTML = `<p class="eyebrow">Choose a persona <span class="chip ill">illustrative</span></p><h3>Who is looking, and what changes</h3><p class="note">This is a demonstration. No sign-in exists on this site today, and no subscription. The switch is a setting of this page, not authentication: it changes what the page shows, and nothing is hidden from anyone, because every note in the shared copy is in the page data and the downloadable database. A sign-in for subscribers (an email address, no password) and for reviewers and the curator (Google or GitHub with multi-factor authentication) is a plan, not running.</p>` +
     PERSONAS.map(p => `<div class="persona${p.id === who.id ? ' on' : ''}" data-who="${p.id}"><h4>${esc(p.label)} <span class="chip">${esc(p.tier)}</span></h4><p><b>Sees:</b> ${esc(p.sees)}.</p><p><b>Gets:</b> ${esc(p.gets)}.</p><div class="how">${esc(p.how)}</div></div>`).join('');
@@ -202,17 +206,21 @@ function renderRP(n, el, head){
   const secs = h2s.map((h, i) => { const body = []; let e = h.nextElementSibling; while(e && e.tagName !== 'H2'){ body.push(e); e = e.nextElementSibling; }
     const lis = body.filter(x => x.matches('ol,ul')).flatMap(x => [...x.querySelectorAll(':scope > li')]);
     const paras = body.filter(x => !x.matches('ol,ul')).map(x => x.outerHTML).join('');
+    // A stop keeps its links to notes as well as to cards (12 December 2026): the stop opens whichever it names first.
     const stops = lis.map(li => { const raw = li.innerHTML; const ids = [...raw.matchAll(/\[([a-z0-9][a-z0-9.-]*)\]/g)].map(m => m[1]).filter(id => byId[id]);
+      const notes = [...new Set([...li.querySelectorAll('a[href^="#note/"]')].map(a => decodeURIComponent(a.getAttribute('href').slice(6))))].filter(p => byPath[p]);
+      const noteFirst = notes.length > 0 && (!ids.length || raw.indexOf('#note/') < raw.indexOf('[' + ids[0] + ']'));
       const st = li.querySelector('strong'); const txt = li.textContent.replace(/\s*\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
-      let title = st ? st.textContent.replace(/\s*\[[^\]]*\]/g, '').trim() : txt.split(/[;:]|, (?:then|and) /)[0].trim();
+      let title = (st ? st.textContent.replace(/\s*\[[^\]]*\]/g, '').trim() : txt.split(/[;:]|, (?:then|and) /)[0].trim()).replace(/\.$/, '');
       let desc = txt.startsWith(title) ? txt.slice(title.length) : txt; desc = desc.replace(/^[\s,:;.\-–—]+/, '').trim();
       if(title.length > 90){ desc = ''; title = title.slice(0, 88).trim() + '…'; }
-      return {title, desc: desc ? capF(desc) : '', ids}; });
+      return {title, desc: desc ? capF(desc) : '', ids, notes, noteFirst}; });
     const t = timed[i]; return {i, label: t ? t.when : h.textContent.trim(), sub: t ? t.title : '', when: t ? t.when : '', timed: !!t, stops, paras}; }).filter(x => !RP_EXTRA.test(x.label));
-  const card = (x, k) => { const c = byId[x.ids[0]]; const more = x.ids.slice(1).filter(id => byId[id]);
-    const key = n.p + '#' + x.title; return `<article class="rp-stop${c ? ' clk' : ''}${rpDone().includes(key) ? ' done' : ''}"${c ? ` data-go="item:${esc(c.id)}"` : ''}><button type="button" class="rp-check" data-done="${esc(key)}" aria-pressed="${rpDone().includes(key)}" aria-label="Mark step ${k + 1} as done"></button><div class="rp-stop-main"><div class="rp-stop-top"><span class="rp-num">${k + 1}</span>${c ? `<span class="card-chip ${chipCls(c.t)}">${esc(shortType(c.t))}</span>${c.l ? `<span class="rp-lv">${esc(LEVEL[c.l] || '')}</span>` : ''}` : ''}</div>
+  const card = (x, k) => { const c = x.noteFirst ? null : byId[x.ids[0]]; const nk = !c && x.notes.length ? x.notes[0] : null;
+    const more = (c ? x.ids.slice(1) : x.ids).filter(id => byId[id]); const nmore = x.notes.filter(p => p !== nk);
+    const key = n.p + '#' + x.title; return `<article class="rp-stop${c || nk ? ' clk' : ''}${rpDone().includes(key) ? ' done' : ''}"${c ? ` data-go="item:${esc(c.id)}"` : nk ? ` data-go="note:${esc(nk)}"` : ''}><button type="button" class="rp-check" data-done="${esc(key)}" aria-pressed="${rpDone().includes(key)}" aria-label="Mark step ${k + 1} as done"></button><div class="rp-stop-main"><div class="rp-stop-top"><span class="rp-num">${k + 1}</span>${c ? `<span class="card-chip ${chipCls(c.t)}">${esc(shortType(c.t))}</span>${c.l ? `<span class="rp-lv">${esc(LEVEL[c.l] || '')}</span>` : ''}` : nk ? '<span class="card-chip cc-slate">Note</span>' : ''}</div>
       <h3>${esc(x.title)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}
-      <div class="rp-acts">${c ? `<a class="rp-open" href="#item/${esc(c.id)}">Open card</a>${c.u ? `<a class="rp-orig" href="${esc(c.u)}" target="_blank" rel="noopener">Original ↗</a>` : ''}` : ''}${more.length ? `<span class="rp-more">+ ${more.map(id => `<a href="#item/${esc(id)}" title="${esc(byId[id].n)}">${esc(shortType(byId[id].t))}</a>`).join(', ')}</span>` : ''}</div></div></article>`; };
+      <div class="rp-acts">${c ? `<a class="rp-open" href="#item/${esc(c.id)}">Open card</a>${c.u ? `<a class="rp-orig" href="${esc(c.u)}" target="_blank" rel="noopener">Original ↗</a>` : ''}` : nk ? `<a class="rp-open" href="#note/${esc(nk)}">Open note</a>` : ''}${more.length || nmore.length ? `<span class="rp-more">+ ${more.map(id => `<a href="#item/${esc(id)}" title="${esc(byId[id].n)}">${esc(shortType(byId[id].t))}</a>`).concat(nmore.map(p => `<a href="#note/${esc(p)}" title="${esc(byPath[p].t)}">Note</a>`)).join(', ')}</span>` : ''}</div></div></article>`; };
   const panel = (x) => `<div class="rp-panel" role="tabpanel" data-sec="${x.i}" hidden><div class="rp-head">${dti(dtKey(x.label), "dt-lg")}<div><h2 class="rp-h">${esc(x.label)}</h2><p class="rp-exp">${esc(rpExplain(x))}</p></div></div>${x.stops.length ? `<div class="rp-grid">${x.stops.map(card).join('')}</div>` : ''}${x.paras ? `<div class="rp-note prose">${linkRefs(x.paras)}</div>` : ''}</div>`;
   const ex = rpExtras(n.p);
   el.innerHTML = head.replace(`<h1>${esc(n.t)}</h1>`, `<h1>${esc(n.t.split(':')[0])}</h1>`) + `${intro ? `<p class="lede rp-intro">${esc(intro.textContent.trim())}</p>` : ''}
@@ -249,7 +257,9 @@ function go(id, arg){
   coverize($('#p-' + id));
   wire(); landScroll();
 }
-function wire(){ $$('[data-go]').forEach(b => { if(b.dataset.wired) return; b.dataset.wired = '1'; b.addEventListener('click', ev => { ev.preventDefault(); go(b.dataset.go, b.dataset.arg); }); });
+// A link or button inside a clickable block goes where it says (12 December 2026): the block's own target used to win,
+// so a reading path's "+" links landed on the stop's first card and its "Original" link never opened.
+function wire(){ $$('[data-go]').forEach(b => { if(b.dataset.wired) return; b.dataset.wired = '1'; b.addEventListener('click', ev => { const inner = ev.target.closest('a, button'); if(inner && inner !== b && b.contains(inner)) return; ev.preventDefault(); go(b.dataset.go, b.dataset.arg); }); });
   $$('a[href^="#item/"], a[href^="#topic/"], a[href^="#role/"], a[href^="#note/"]').forEach(a => { if(a.dataset.wired) return; a.dataset.wired = '1'; a.addEventListener('click', ev => { ev.preventDefault(); const h = a.getAttribute('href').slice(1); const k = h.split('/')[0]; go(k, decodeURIComponent(h.slice(k.length + 1))); }); }); }
 function openCard(id){ go('item', id); }
 function openCardDrawer(id){

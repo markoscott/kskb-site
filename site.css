@@ -1035,6 +1035,8 @@ body{background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transpare
 .site-nav .nav-search input{padding-right:56px}
 html.sx-lock{overflow:hidden}
 .sx{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 16px}
+/* The closed dropdown keeps its hidden attribute out of the page (12 December 2026): the display rules above and below outranked it, so an invisible box under the search box took the clicks meant for what lay beneath, the Back to anonymous button among them. */
+.sx[hidden]{display:none}
 .sx-back{position:absolute;inset:0;background:rgba(10,10,12,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .18s ease}
 .sx-panel{position:relative;width:min(680px,100%);max-height:76vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--hair);border-radius:24px;box-shadow:0 30px 80px rgba(10,10,25,.22),0 4px 14px rgba(10,10,25,.08);overflow:hidden;opacity:0;transform:translateY(-10px) scale(.985);transition:opacity .2s cubic-bezier(.2,.8,.2,1),transform .24s cubic-bezier(.2,.8,.2,1)}
 .sx.on .sx-back{opacity:1}.sx.on .sx-panel{opacity:1;transform:none}
