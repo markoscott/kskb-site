@@ -648,6 +648,7 @@ button,input,select,textarea{font-family:var(--body)}
 @keyframes kxpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .kx-h{margin:0 0 8px;font-size:1.5rem}
 .kx-b{margin:0 0 24px;color:var(--muted);line-height:1.6;font-size:var(--fs-body)}
+.kx-dev{margin:-12px 0 20px;font-size:var(--fs-meta)}
 .kx-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .kx-dots{display:flex;gap:8px}
 .kx-dot{width:8px;height:8px;border-radius:999px;border:0;background:var(--line);cursor:pointer;padding:0;transition:width .2s ease,background-color .2s ease}
@@ -1268,6 +1269,7 @@ html.sx-lock{overflow:hidden}
 .spath-step.first .hdw-title{color:rgba(255,255,255,.85)}
 .hdw-stops{margin:4px 0 0;padding-left:18px;font-size:var(--fs-meta);line-height:1.45;color:var(--faint)}
 .hdw-stops li{margin:2px 0}
+.hdw-stops .hdw-more{list-style:none;font-style:italic}
 .spath-step.first .hdw-stops{color:rgba(255,255,255,.9)}
 .hdw-n{margin-top:auto;font-family:var(--mono);font-size:var(--fs-meta);color:var(--faint)}
 .spath-step.first .hdw-n{color:rgba(255,255,255,.85)}
