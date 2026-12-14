@@ -648,6 +648,7 @@ button,input,select,textarea{font-family:var(--body)}
 @keyframes kxpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .kx-h{margin:0 0 8px;font-size:1.5rem}
 .kx-b{margin:0 0 24px;color:var(--muted);line-height:1.6;font-size:var(--fs-body)}
+.kx-dev{margin:-12px 0 20px;font-size:var(--fs-meta)}
 .kx-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .kx-dots{display:flex;gap:8px}
 .kx-dot{width:8px;height:8px;border-radius:999px;border:0;background:var(--line);cursor:pointer;padding:0;transition:width .2s ease,background-color .2s ease}
@@ -1034,6 +1035,8 @@ body{background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transpare
 .site-nav .nav-search input{padding-right:56px}
 html.sx-lock{overflow:hidden}
 .sx{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 16px}
+/* The closed dropdown keeps its hidden attribute out of the page (12 December 2026): the display rules above and below outranked it, so an invisible box under the search box took the clicks meant for what lay beneath, the Back to anonymous button among them. */
+.sx[hidden]{display:none}
 .sx-back{position:absolute;inset:0;background:rgba(10,10,12,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .18s ease}
 .sx-panel{position:relative;width:min(680px,100%);max-height:76vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--hair);border-radius:24px;box-shadow:0 30px 80px rgba(10,10,25,.22),0 4px 14px rgba(10,10,25,.08);overflow:hidden;opacity:0;transform:translateY(-10px) scale(.985);transition:opacity .2s cubic-bezier(.2,.8,.2,1),transform .24s cubic-bezier(.2,.8,.2,1)}
 .sx.on .sx-back{opacity:1}.sx.on .sx-panel{opacity:1;transform:none}
@@ -1268,6 +1271,7 @@ html.sx-lock{overflow:hidden}
 .spath-step.first .hdw-title{color:rgba(255,255,255,.85)}
 .hdw-stops{margin:4px 0 0;padding-left:18px;font-size:var(--fs-meta);line-height:1.45;color:var(--faint)}
 .hdw-stops li{margin:2px 0}
+.hdw-stops .hdw-more{list-style:none;font-style:italic}
 .spath-step.first .hdw-stops{color:rgba(255,255,255,.9)}
 .hdw-n{margin-top:auto;font-family:var(--mono);font-size:var(--fs-meta);color:var(--faint)}
 .spath-step.first .hdw-n{color:rgba(255,255,255,.85)}
