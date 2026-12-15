@@ -30,10 +30,11 @@ Two facts about the page as it stands, on purpose and open to change if we test 
 
 - The template has no `<!doctype html>` at the top. Since December 2026 the generator writes one, and
   `<html lang="en">`, when it builds the page, so a browser draws kskb.dev in its standards mode. Every list was
-  laid out before that, in the compatibility mode, where a table does not take the page's line height. One rule
-  in `site.css` (`:where(table)`, above the `table` rule) keeps the rows as they were; take it out, or change
-  it, if you want the taller rows. `preview.html` was generated before the change and still opens with no
-  doctype, so a block can sit a few pixels higher there than on the site.
+  laid out before that, in the compatibility mode (the mode a browser uses for a page with no doctype), where a
+  table does not take the page's line height. One rule in `site.css` (`:where(table)`, above the `table` rule)
+  keeps the rows as they were; take it out, or change it, if you want the taller rows. `preview.html` was
+  generated on 12 November, before the change, and opens with no doctype until a build regenerates it, so a
+  block can sit a few pixels higher there than on the site.
 - Everything is one file in production: no framework, no bundler, no external script. Keep it that way; it is what
   makes the page portable to any host (see the licenses below).
 - The persona switch (the "Choose a persona" drawer and the Access page) is a demonstration of a possible future
