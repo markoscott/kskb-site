@@ -686,7 +686,8 @@ function renderStart(id){
   const lede = ledeEl ? ledeEl.innerHTML.replace(/^\s*<(b|strong)>\s*What it is\.?\s*<\/\1>\s*/i, '').replace(/^\s*What it is\.\s*/i, '') : '';
   const byT = {}; pool.forEach(c => (byT[c.t] = byT[c.t] || []).push(c));
   const newestD = pool.map(c => c.d).filter(Boolean).sort().pop();
-  const maint = Object.entries(pool.reduce((m, c) => { if(c.m) m[c.m] = (m[c.m] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1])[0];
+  // Counted by the maintainer's name alone, without its parentheses, as the card view prints it: "WebOfTrust (keripy)" is WebOfTrust.
+  const maint = Object.entries(pool.reduce((m, c) => { const who = (c.m || '').replace(/\s*\(.*\)$/, ''); if(who) m[who] = (m[who] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1])[0];
   const hl = (icon, h, t) => `<div class="li-hl-row"><span class="li-hl-ic">${icon}</span><div><b>${h}</b><p>${t}</p></div></div>`;
   const arrows = '<div class="sec-act"><button class="car-btn" type="button" data-car="-1" aria-label="Scroll back">←</button><button class="car-btn" type="button" data-car="1" aria-label="Scroll forward">→</button></div>';
   $('#p-' + id).innerHTML = crumbs('Explore', esc(s.title)) + `<h1>${esc(s.title)}</h1>
