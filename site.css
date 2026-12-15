@@ -167,6 +167,8 @@ details.panel summary{cursor:pointer}
 .prose td{padding:8px 8px;border-bottom:1px solid var(--hair);vertical-align:top}
 .prose h3{margin-top:1.4em}
 .table-wrap{border:1px solid var(--hair);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow-sm);margin:16px 0;overflow:hidden}
+/* Tables keep a browser's own line height, weight, style, wrapping and alignment, not the page's. That is what a browser did for this page while it had no doctype (its compatibility mode), and every list here was laid out that way. :where() adds no specificity, so any other rule for a table still wins. */
+:where(table){font-weight:initial;font-style:initial;font-variant:initial;line-height:initial;white-space:initial;text-align:initial}
 table{border-collapse:collapse;width:100%;font-size:var(--fs-meta)}
 th{text-align:left;font-family:var(--mono);font-size:var(--fs-label);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding:16px 16px;border-bottom:1px solid var(--line);background:var(--bts);white-space:nowrap}
 td{padding:16px 16px;border-bottom:1px solid var(--hair);vertical-align:top}td.num{text-align:right;font-variant-numeric:tabular-nums}
